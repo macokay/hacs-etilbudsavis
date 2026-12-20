@@ -62,25 +62,15 @@ class EtilbudsavisSensor(CoordinatorEntity, SensorEntity):
         """Return offers as attributes."""
         offers = (self.coordinator.data or {}).get("offers", {}).get(self._term, [])
         attrs: dict = {"search_term": self._term, "offers": offers}
-
-        if offers:
-            best = None
-            for o in offers:
-                ppl = o.get("price_per_liter")
-                ppk = o.get("price_per_kg")
-                price = o.get("price")
-                val = ppl if ppl is not None else (ppk if ppk is not None else price)
-                if val is not None and (best is None or val < best["_val"]):
-                    best = {**o, "_val": val}
-            if best:
-                best.pop("_val", None)
-                attrs["best_offer"] = best
-
+        best = (self.coordinator.data or {}).get("best", {}).get(self._term)
+        if best:
+            attrs["best_offer"] = best
         return attrs
 
     @property
     def available(self) -> bool:
-        return self.coordinator.last_update_success
+        offers = (self.coordinator.data or {}).get("offers", {})
+        return self.coordinator.last_update_success and self._term in offers
 
 
 class EtilbudsavisCatalogSensor(CoordinatorEntity, SensorEntity):

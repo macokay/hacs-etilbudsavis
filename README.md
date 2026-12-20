@@ -116,7 +116,7 @@ Post-setup options are available via **Configure** on the integration card:
 |---|---|
 | `search_term` | The search term used |
 | `offers` | List of all offers found (store, heading, price, dates, etc.) |
-| `best_offer` | The offer with the lowest price (or price/liter or price/kg if enabled) |
+| `best_offer` | The cheapest offer among **all** matches, not only the listed ones. Offers are compared by price per liter or per kg when at least half of the offers have one (liter on a tie), and offers without that unit price are not compared. Otherwise the plain price decides. It can be an offer that is not in `offers`, because that list is cut to *Max offers per item* |
 
 **Example `offers` attribute:**
 
@@ -167,7 +167,7 @@ actions:
 
 ### Update interval
 
-Data is fetched every 6 hours.
+Data is fetched every 6 hours. If an update fails, it is retried after 15 minutes and goes back to 6 hours once it works.
 
 ---
 
@@ -186,7 +186,9 @@ Data is fetched every 6 hours.
 - Offers are only shown if currently active in your configured search area
 - Catalogs are fetched for all of Denmark, so a chain with regional catalogs can have several current variants and the sensor follows whichever was published last
 - New catalogs are picked up on the next 6-hour update, so a notification can arrive up to 6 hours after release
+- If a search fails, its sensor is `unavailable` until the next successful update, instead of showing 0 offers. Other searches are not affected. An automation that triggers on any state change of the sensor will fire on this, so add `not_to: unavailable` (or a condition) if that is unwanted
 - If a catalog update fails, the sensors keep their last known value until the next successful update
+- If every request fails when Home Assistant starts, the integration is retried automatically until eTilbudsavis answers
 
 ---
 

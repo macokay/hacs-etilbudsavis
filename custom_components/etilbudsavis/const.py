@@ -10,6 +10,7 @@ API_AV = "0.3.0"
 
 DEFAULT_RADIUS = 25000
 DEFAULT_SCAN_INTERVAL = 21600  # 6 hours
+RETRY_INTERVAL = 900  # 15 minutes, used after a failed update
 DEFAULT_LIMIT = 100  # API maximum per request
 CATALOG_MAX_PAGES = 5
 # Catalogs are fetched nationwide so stores far from home (border shops) work

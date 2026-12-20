@@ -32,6 +32,7 @@ from .const import (
     DEFAULT_RADIUS,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    RETRY_INTERVAL,
     STORE_ALIASES,
 )
 
@@ -82,16 +83,12 @@ def _parse_offers(
     cans_only: bool,
     price_per_liter: bool,
     price_per_kg: bool,
-    max_offers: int,
 ) -> list:
-    """Filter and format offers from API response."""
+    """Filter and format all matching offers from an API response."""
     stores_norm = {_normalize_store(s) for s in stores} if stores else set()
     results = []
 
     for offer in raw:
-        if len(results) >= max_offers:
-            break
-
         branding = offer.get("branding") or {}
         store_name = branding.get("name", "")
 
@@ -138,6 +135,26 @@ def _parse_offers(
     return results
 
 
+def _best_offer(offers: list) -> dict | None:
+    """Pick the cheapest offer, comparing like with like.
+
+    Price per liter or per kg is used when at least half of the offers have it,
+    whichever unit more offers share (liter on a tie). Offers without that unit
+    are not compared. Otherwise the plain price decides, so a few offers with a
+    unit price cannot hide all the others.
+    """
+    if not offers:
+        return None
+    liter = [o for o in offers if o.get("price_per_liter") is not None]
+    kg = [o for o in offers if o.get("price_per_kg") is not None]
+    unit_key, pool = (
+        ("price_per_liter", liter) if len(liter) >= len(kg) else ("price_per_kg", kg)
+    )
+    if pool and len(pool) * 2 >= len(offers):
+        return min(pool, key=lambda o: o[unit_key])
+    return min(offers, key=lambda o: o["price"])
+
+
 async def _get_json(session: aiohttp.ClientSession, url: str, params: dict) -> list:
     """GET a JSON list from the API."""
     try:
@@ -147,7 +164,7 @@ async def _get_json(session: aiohttp.ClientSession, url: str, params: dict) -> l
             if resp.status != 200:
                 raise UpdateFailed(f"API returned {resp.status}")
             return await resp.json()
-    except aiohttp.ClientError as err:
+    except (aiohttp.ClientError, TimeoutError) as err:
         raise UpdateFailed(f"Request failed: {err}") from err
 
 
@@ -242,10 +259,17 @@ class EtilbudsavisCoordinator(DataUpdateCoordinator):
             update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
         )
 
-    async def _async_update_data(self) -> dict[str, dict]:
-        """Fetch offers for all search terms and catalogs for watched stores."""
-        results = {}
+    async def _async_update_data(self) -> dict:
+        """Fetch offers for all search terms and catalogs for watched stores.
+
+        A search that fails is left out, so its sensor turns unavailable instead
+        of showing 0 offers. Catalogs keep their last known value.
+        """
+        results: dict[str, list] = {}
+        best: dict[str, dict] = {}
         catalogs: dict[str, list] = {s: [] for s in self.catalog_stores}
+        attempts = len(self.search_terms) + (1 if self.catalog_stores else 0)
+        failures = 0
         async with aiohttp.ClientSession() as session:
             tasks = [self._fetch_term(session, term) for term in self.search_terms]
             fetched = await asyncio.gather(*tasks, return_exceptions=True)
@@ -256,6 +280,7 @@ class EtilbudsavisCoordinator(DataUpdateCoordinator):
                     )
                     catalogs = _parse_catalogs(raw, self.catalog_stores)
                 except UpdateFailed as err:
+                    failures += 1
                     _LOGGER.warning("Failed to fetch catalogs: %s", err)
                     if self.data:
                         # Keep the last known catalogs so a transient error
@@ -264,18 +289,28 @@ class EtilbudsavisCoordinator(DataUpdateCoordinator):
 
         for term, data in zip(self.search_terms, fetched):
             if isinstance(data, Exception):
+                failures += 1
                 _LOGGER.warning("Failed to fetch offers for '%s': %s", term, data)
-                results[term] = []
-            else:
-                results[term] = _parse_offers(
-                    data,
-                    self.stores,
-                    self.cans_only,
-                    self.price_per_liter,
-                    self.price_per_kg,
-                    self.max_offers,
-                )
-        return {"offers": results, "catalogs": catalogs}
+                continue
+            offers = _parse_offers(
+                data,
+                self.stores,
+                self.cans_only,
+                self.price_per_liter,
+                self.price_per_kg,
+            )
+            results[term] = offers[: self.max_offers]
+            if offers:
+                best[term] = _best_offer(offers)
+
+        if failures and failures == attempts and not self.data:
+            raise UpdateFailed("Could not reach eTilbudsavis")
+
+        # Try again soon after a failure instead of waiting a full interval
+        self.update_interval = timedelta(
+            seconds=RETRY_INTERVAL if failures else DEFAULT_SCAN_INTERVAL
+        )
+        return {"offers": results, "best": best, "catalogs": catalogs}
 
     async def _fetch_term(self, session: aiohttp.ClientSession, term: str) -> list:
         """Fetch offers for a single search term."""
