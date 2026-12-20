@@ -5,7 +5,8 @@
         "title": "eTilbudsavis – Hvad vil du følge",
         "description": "Vælg den ene eller begge. Du kan ændre det senere.",
         "data": {
-          "features": "Følg"
+          "features": "Følg",
+          "language": "Sprog til navne på entiteter"
         }
       },
       "search": {
@@ -32,6 +33,13 @@
           "price_per_kg": "Beregn pris pr. kg",
           "max_offers": "Maks. antal tilbud pr. vare"
         }
+      },
+      "reconfigure": {
+        "title": "Skift sprog",
+        "description": "Vælg sprog til navnene på entiteterne. Entitets-id'er ændres ikke.",
+        "data": {
+          "language": "Sprog til navne på entiteter"
+        }
       }
     },
     "error": {
@@ -42,7 +50,8 @@
       "cannot_connect": "Kunne ikke nå eTilbudsavis. Prøv igen."
     },
     "abort": {
-      "already_configured": "eTilbudsavis er allerede sat op."
+      "already_configured": "eTilbudsavis er allerede sat op.",
+      "reconfigure_successful": "Genkonfigurering gennemført."
     }
   },
   "options": {
@@ -72,6 +81,16 @@
       "options": {
         "search": "Søgning efter varer",
         "catalogs": "Aviser fra butikker"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "search": {
+        "name": "Tilbud - {item}"
+      },
+      "catalog": {
+        "name": "Tilbudsavis - {item}"
       }
     }
   }

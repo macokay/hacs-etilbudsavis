@@ -15,6 +15,7 @@ from .const import (
     CONF_CANS_ONLY,
     CONF_CATALOGS,
     CONF_FEATURES,
+    CONF_LANGUAGE,
     CONF_MAX_OFFERS,
     CONF_PRICE_PER_KG,
     CONF_PRICE_PER_LITER,
@@ -25,8 +26,20 @@ from .const import (
     DOMAIN,
     FEATURE_CATALOGS,
     FEATURE_SEARCH,
+    LANGUAGES,
+    LEGACY_LANGUAGE,
+    default_language,
 )
 from .coordinator import _normalize_store, fetch_catalogs
+
+LANGUAGE_SELECTOR = selector.SelectSelector(
+    selector.SelectSelectorConfig(
+        options=[
+            selector.SelectOptionDict(value=code, label=name)
+            for code, name in LANGUAGES.items()
+        ]
+    )
+)
 
 FEATURE_SELECTOR = selector.SelectSelector(
     selector.SelectSelectorConfig(
@@ -82,6 +95,7 @@ class EtilbudsavisConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "no_feature"
             else:
                 self._features = features
+                self._data[CONF_LANGUAGE] = user_input[CONF_LANGUAGE]
                 if FEATURE_SEARCH in features:
                     return await self.async_step_search()
                 return await self.async_step_catalogs()
@@ -93,6 +107,9 @@ class EtilbudsavisConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Required(
                         CONF_FEATURES, default=[FEATURE_SEARCH]
                     ): FEATURE_SELECTOR,
+                    vol.Required(
+                        CONF_LANGUAGE, default=default_language(self.hass)
+                    ): LANGUAGE_SELECTOR,
                 }
             ),
             errors=errors,
@@ -172,6 +189,25 @@ class EtilbudsavisConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(step_id="options", data_schema=schema)
+
+    async def async_step_reconfigure(self, user_input=None):
+        """Change the language of the entity names."""
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            return self.async_update_reload_and_abort(
+                entry, data_updates={CONF_LANGUAGE: user_input[CONF_LANGUAGE]}
+            )
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_LANGUAGE,
+                        default=entry.data.get(CONF_LANGUAGE, LEGACY_LANGUAGE),
+                    ): LANGUAGE_SELECTOR,
+                }
+            ),
+        )
 
     @staticmethod
     @callback

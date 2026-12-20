@@ -40,6 +40,7 @@
 - Follow search terms, store catalogs, or both — you choose during setup
 - Watch catalogs from chosen stores — see when a new catalog is released and when it takes effect
 - All settings editable after setup via the Options flow
+- Entity names in Danish or English, chosen when you add the integration and changeable later under **Reconfigure**
 
 ---
 
@@ -74,7 +75,7 @@
 
 1. Go to **Settings → Devices & Services → Add Integration**.
 2. Search for **eTilbudsavis**.
-3. Choose what to follow: **Search for items**, **Store catalogs**, or both.
+3. Choose what to follow: **Search for items**, **Store catalogs**, or both, and the language of the entity names (Danish or English, preselected from the language of Home Assistant).
 4. Enter the search terms and/or the stores whose catalogs you want to follow:
 
 | Field | Description |
@@ -83,6 +84,8 @@
 | Stores for catalogs | Comma-separated stores (e.g. `Netto, Rema1000, Lidl, Biltema`). Each name is checked against eTilbudsavis. Both printed-style and digital catalogs are included, and stores far from home such as border shops work too |
 
 If you only follow catalogs, setup finishes after the store list. The search settings are only asked about when search is selected.
+
+To change the language later, open the integration under **Settings → Devices & services**, choose the three-dot menu (⋮) and **Reconfigure**. The names change, the entity IDs do not. An install made before the language choice existed keeps its Danish names until you change it.
 
 Post-setup options are available via **Configure** on the integration card:
 

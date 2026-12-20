@@ -1,1 +1,1 @@
-"""Tests for the etilbudsavis integration."""
+"""Tests for the eTilbudsavis integration."""

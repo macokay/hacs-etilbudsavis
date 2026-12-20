@@ -44,8 +44,15 @@ class EtilbudsavisSensor(CoordinatorEntity, SensorEntity):
         self._term = term
         slug = term.lower().replace(" ", "_")
         self._attr_unique_id = f"{coordinator.entry.entry_id}_{slug}"
-        self._attr_name = f"Tilbud - {term.title()}"
+        self._attr_translation_key = "search"
         self._attr_icon = "mdi:tag-outline"
+
+    @property
+    def name(self) -> str:
+        """Return the name in the language chosen for this integration."""
+        return self.coordinator.names[
+            f"component.{DOMAIN}.entity.sensor.search.name"
+        ].format(item=self._term.title())
 
     @property
     def native_value(self) -> int:
@@ -84,8 +91,15 @@ class EtilbudsavisCatalogSensor(CoordinatorEntity, SensorEntity):
         self._store = store
         slug = store.lower().replace(" ", "_")
         self._attr_unique_id = f"{coordinator.entry.entry_id}_catalog_{slug}"
-        self._attr_name = f"Tilbudsavis - {store}"
+        self._attr_translation_key = "catalog"
         self._attr_icon = "mdi:newspaper-variant-outline"
+
+    @property
+    def name(self) -> str:
+        """Return the name in the language chosen for this integration."""
+        return self.coordinator.names[
+            f"component.{DOMAIN}.entity.sensor.catalog.name"
+        ].format(item=self._store)
 
     @property
     def _catalogs(self) -> list:
