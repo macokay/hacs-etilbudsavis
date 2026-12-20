@@ -5,7 +5,8 @@
         "title": "eTilbudsavis – What to follow",
         "description": "Pick one or both. You can change this later.",
         "data": {
-          "features": "Follow"
+          "features": "Follow",
+          "language": "Language of entity names"
         }
       },
       "search": {
@@ -32,6 +33,13 @@
           "price_per_kg": "Calculate price per kg",
           "max_offers": "Max offers per item"
         }
+      },
+      "reconfigure": {
+        "title": "Change the language",
+        "description": "Choose the language of the entity names. Entity IDs do not change.",
+        "data": {
+          "language": "Language of entity names"
+        }
       }
     },
     "error": {
@@ -42,7 +50,8 @@
       "cannot_connect": "Could not reach eTilbudsavis. Try again."
     },
     "abort": {
-      "already_configured": "eTilbudsavis is already configured."
+      "already_configured": "eTilbudsavis is already configured.",
+      "reconfigure_successful": "Reconfiguration successful."
     }
   },
   "options": {
@@ -72,6 +81,16 @@
       "options": {
         "search": "Search for items",
         "catalogs": "Store catalogs"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "search": {
+        "name": "Offers - {item}"
+      },
+      "catalog": {
+        "name": "Catalog - {item}"
       }
     }
   }

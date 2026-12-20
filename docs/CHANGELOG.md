@@ -10,12 +10,14 @@
 - If everything fails when Home Assistant starts, setup is retried instead of loading empty sensors
 - After a failed update the integration tries again after 15 minutes instead of waiting 6 hours
 
+### Added
+- Choose Danish or English for the entity names when you add the integration, and change it later under Reconfigure. An install made before this keeps its Danish names until you change it
+- Tests and a workflow that runs them
+
 ### Changed
+- The sensor names come from `strings.json` and the translation files, so they can be translated. Names and entity IDs are unchanged
 - A sensor whose search fails is `unavailable` instead of showing 0. An automation that triggers on every state change of the sensor now fires on that, so add `not_to: unavailable` if you do not want it
 - `best_offer` can be an offer that is not in `offers`, because `offers` is still cut to *Max offers per item*
-
-### Added
-- Tests and a workflow that runs them
 
 ## [1.1.8] - 2026-10-22
 

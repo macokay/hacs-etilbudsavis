@@ -237,6 +237,7 @@ class EtilbudsavisCoordinator(DataUpdateCoordinator):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialize."""
         self.entry = entry
+        self.names: dict[str, str] = {}
         lat = hass.config.latitude
         lon = hass.config.longitude
 

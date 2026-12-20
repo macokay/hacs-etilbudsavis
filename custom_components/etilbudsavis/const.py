@@ -1,5 +1,7 @@
 """Constants for the eTilbudsavis integration."""
 
+from homeassistant.core import HomeAssistant
+
 DOMAIN = "etilbudsavis"
 PLATFORMS = ["sensor"]
 
@@ -28,6 +30,10 @@ CONF_MAX_OFFERS = "max_offers"
 CONF_CATALOGS = "catalogs"
 CONF_FEATURES = "features"
 FEATURE_SEARCH = "search"
+CONF_LANGUAGE = "language"
+LANGUAGES = {"en": "English", "da": "Dansk"}
+# Entries made before the language choice existed have Danish names
+LEGACY_LANGUAGE = "da"
 FEATURE_CATALOGS = "catalogs"
 
 ALL_STORES = [
@@ -49,3 +55,9 @@ STORE_ALIASES = {
     "coop365": "365discount",
     "fakta": "365discount",  # Fakta was renamed Coop 365
 }
+
+
+def default_language(hass: HomeAssistant) -> str:
+    """Use the language of Home Assistant when it is supported, otherwise English."""
+    language = hass.config.language.split("-")[0]
+    return language if language in LANGUAGES else "en"
