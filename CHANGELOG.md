@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- `best_offer` is now the cheapest of all matching offers. It was picked among the first `max_offers` only, so a cheaper offer further down was missed
+- `best_offer` compares offers by the same unit (price per liter or per kg) when at least half of the offers have one, instead of mixing per-liter, per-kg and plain prices
+- A search that fails shows `unavailable` instead of 0 offers
+- A timeout from eTilbudsavis is handled like any other failed request
+- If everything fails when Home Assistant starts, setup is retried instead of loading empty sensors
+- After a failed update the integration tries again after 15 minutes instead of waiting 6 hours
+
+### Added
+- Tests and a workflow that runs them
+
 ## [1.1.8] - 2026-10-22
 
 ### Added
