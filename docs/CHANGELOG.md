@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.9.0] - 2026-12-20
 
 ### Fixed
 - `best_offer` is now the cheapest of all matching offers. It was picked among the first `max_offers` only, so a cheaper offer further down was missed
