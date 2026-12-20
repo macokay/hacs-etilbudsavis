@@ -287,7 +287,7 @@ class EtilbudsavisCoordinator(DataUpdateCoordinator):
                         # does not flip the sensors to unknown
                         catalogs = self.data["catalogs"]
 
-        for term, data in zip(self.search_terms, fetched):
+        for term, data in zip(self.search_terms, fetched, strict=True):
             if isinstance(data, Exception):
                 failures += 1
                 _LOGGER.warning("Failed to fetch offers for '%s': %s", term, data)
