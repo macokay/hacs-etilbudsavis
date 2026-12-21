@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.10.0] - 2026-12-21
 
 ### Added
 - A sensor per search term with the price of the best offer in kroner, for automations such as "coffee under 30 kr" (disabled by default)
