@@ -5,7 +5,11 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -27,6 +31,10 @@ async def async_setup_entry(
     coordinator: EtilbudsavisCoordinator = hass.data[DOMAIN][entry.entry_id]
     entities: list[SensorEntity] = [
         EtilbudsavisSensor(coordinator, term) for term in coordinator.search_terms
+    ]
+    entities += [
+        EtilbudsavisBestPriceSensor(coordinator, term)
+        for term in coordinator.search_terms
     ]
     entities += [
         EtilbudsavisCatalogSensor(coordinator, store)
@@ -73,6 +81,53 @@ class EtilbudsavisSensor(CoordinatorEntity, SensorEntity):
         if best:
             attrs["best_offer"] = best
         return attrs
+
+    @property
+    def available(self) -> bool:
+        offers = (self.coordinator.data or {}).get("offers", {})
+        return self.coordinator.last_update_success and self._term in offers
+
+
+class EtilbudsavisBestPriceSensor(CoordinatorEntity, SensorEntity):
+    """Price of the best offer for a search term (disabled by default).
+
+    The state is always in kroner, also when the best offer is picked by unit
+    price, so it can be compared with a number in an automation.
+    """
+
+    _attr_entity_registry_enabled_default = False
+    _attr_native_unit_of_measurement = "kr"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:cash"
+    _attr_translation_key = "best_price"
+
+    def __init__(self, coordinator: EtilbudsavisCoordinator, term: str) -> None:
+        """Initialize."""
+        super().__init__(coordinator)
+        self._term = term
+        slug = term.lower().replace(" ", "_")
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_{slug}_best_price"
+
+    @property
+    def name(self) -> str:
+        """Return the name in the language chosen for this integration."""
+        return self.coordinator.names[
+            f"component.{DOMAIN}.entity.sensor.best_price.name"
+        ].format(item=self._term.title())
+
+    @property
+    def _best(self) -> dict:
+        return (self.coordinator.data or {}).get("best", {}).get(self._term, {})
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the price, or None when there are no offers."""
+        return self._best.get("price")
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        """Return the offer the price belongs to."""
+        return {"search_term": self._term, **self._best}
 
     @property
     def available(self) -> bool:

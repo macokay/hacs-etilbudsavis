@@ -91,6 +91,9 @@
       },
       "catalog": {
         "name": "Tilbudsavis - {item}"
+      },
+      "best_price": {
+        "name": "Bedste pris - {item}"
       }
     }
   }
