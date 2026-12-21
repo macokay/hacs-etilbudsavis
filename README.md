@@ -32,6 +32,7 @@
 
 - Search for any product — one sensor per search term
 - Filter by specific stores
+- The price of the best offer per search term as its own numeric sensor (disabled by default)
 - Optional: filter for canned drinks only
 - Optional: calculate price per liter (great for beverages)
 - Optional: calculate price per kg (great for food items)
@@ -111,6 +112,7 @@ Post-setup options are available via **Configure** on the integration card:
 | Entity | Type | Description |
 |---|---|---|
 | `sensor.tilbud_{search_term}` | `int` | Number of active offers found for the search term |
+| `sensor.bedste_pris_{search_term}` or `sensor.best_price_{search_term}` | `float` (kr) | Price of the best offer for the search term, chosen as `best_offer`. Disabled by default. The ID follows the language chosen when the sensor was created |
 | `sensor.tilbudsavis_{store}` | `timestamp` | When the store's newest catalog was released. Changes when a new catalog comes out, so you can trigger automations on it |
 
 ### Attributes
@@ -120,6 +122,24 @@ Post-setup options are available via **Configure** on the integration card:
 | `search_term` | The search term used |
 | `offers` | List of all offers found (store, heading, price, dates, etc.) |
 | `best_offer` | The cheapest offer among **all** matches, not only the listed ones. Offers are compared by price per liter or per kg when at least half of the offers have one (liter on a tie), and offers without that unit price are not compared. Otherwise the plain price decides. It can be an offer that is not in `offers`, because that list is cut to *Max offers per item* |
+
+The best price sensor has `search_term` and the fields of `best_offer`. Its state is always a price in kroner. With price per liter or per kg turned on, the offer is the best value per unit, which is not always the cheapest one: for a broad term such as `kaffe` that keeps a small cheap product from hiding the real offers. To trigger on a unit price instead, use the `price_per_liter` or `price_per_kg` attribute.
+
+**Example automation — notify when coffee is under 30 kr** (turn on price per kg and enable the sensor first):
+
+```yaml
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.best_price_kaffe
+    below: 30
+actions:
+  - action: notify.notify
+    data:
+      message: >
+        {{ state_attr('sensor.best_price_kaffe', 'heading') }} til
+        {{ states('sensor.best_price_kaffe') }} kr i
+        {{ state_attr('sensor.best_price_kaffe', 'store') }}
+```
 
 **Example `offers` attribute:**
 
@@ -186,6 +206,7 @@ Data is fetched every 6 hours. If an update fails, it is retried after 15 minute
 
 - The eTilbudsavis API is unofficial and undocumented — it may change without notice
 - Price per liter and price per kg require quantity data in the offer text — not always available
+- The best price is picked among everything that matches the search term, and a broad term such as `kaffe` also matches products like iced coffee. Without price per liter or per kg it is simply the cheapest match. Use a narrower term or a store filter
 - Offers are only shown if currently active in your configured search area
 - Catalogs are fetched for all of Denmark, so a chain with regional catalogs can have several current variants and the sensor follows whichever was published last
 - New catalogs are picked up on the next 6-hour update, so a notification can arrive up to 6 hours after release

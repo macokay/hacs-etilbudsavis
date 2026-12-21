@@ -91,6 +91,9 @@
       },
       "catalog": {
         "name": "Catalog - {item}"
+      },
+      "best_price": {
+        "name": "Best price - {item}"
       }
     }
   }

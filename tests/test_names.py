@@ -22,6 +22,7 @@ def names(hass, entry):
             e.entity_id
         ).attributes["friendly_name"]
         for e in er.async_entries_for_config_entry(registry, entry.entry_id)
+        if not e.disabled  # the best price sensor is off by default
     }
 
 
